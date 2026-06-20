@@ -1,0 +1,4 @@
+*.config.*
+*.cjs
+dist
+node_modules

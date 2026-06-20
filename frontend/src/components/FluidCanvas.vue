@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useFluidStore } from '../store/fluid'
 
 const store = useFluidStore()
@@ -66,7 +66,7 @@ function draw() {
     for (let gx = 0; gx < gw; gx++) {
       const d = densityGrid[gy * gw + gx]
       if (d > 0) {
-        const alpha = Math.min(d / maxDens * 0.15, 0.15)
+        const alpha = Math.min((d / maxDens) * 0.15, 0.15)
         ctx.fillStyle = `rgba(59, 130, 246, ${alpha})`
         ctx.fillRect(gx * gridSize, gy * gridSize, gridSize, gridSize)
       }

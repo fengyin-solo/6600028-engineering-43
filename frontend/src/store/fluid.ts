@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { SPHEngine, DEFAULT_PARAMS, PRESETS } from '../utils/sph-engine'
-import type { SimParams, Preset, Particle } from '../types'
+import type { SimParams, Preset } from '../types'
 
 export const useFluidStore = defineStore('fluid', {
   state: () => ({
@@ -25,7 +25,7 @@ export const useFluidStore = defineStore('fluid', {
     },
     maxVelocity: (state) => {
       if (!state.engine || state.engine.particles.length === 0) return 0
-      return Math.max(...state.engine.particles.map(p => Math.sqrt(p.vx * p.vx + p.vy * p.vy)))
+      return Math.max(...state.engine.particles.map((p) => Math.sqrt(p.vx * p.vx + p.vy * p.vy)))
     },
   },
   actions: {
@@ -90,9 +90,10 @@ export const useFluidStore = defineStore('fluid', {
     updateParam(key: keyof SimParams, value: number) {
       this.params[key] = value
       if (this.engine) {
-        this.engine.params[key] = value
         if (key === 'smoothingRadius') {
-          this.engine['cellSize'] = value
+          this.engine.updateSmoothingRadius(value)
+        } else {
+          this.engine.params[key] = value
         }
       }
     },

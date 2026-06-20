@@ -89,7 +89,7 @@ export class SPHEngine {
   }
 
   initParticles(config: 'dam' | 'drop' | 'fountain' | 'wave', count?: number) {
-    const n = count ?? this.particles.length || 800
+    const n = (count ?? this.particles.length) || 800
     this.particles = []
 
     switch (config) {
@@ -101,10 +101,12 @@ export class SPHEngine {
         let placed = 0
         for (let j = 0; j < rows && placed < n; j++) {
           for (let i = 0; i < cols && placed < n; i++) {
-            this.particles.push(this.createParticle(
-              20 + i * spacing + (Math.random() - 0.5) * 2,
-              10 + j * spacing + (Math.random() - 0.5) * 2
-            ))
+            this.particles.push(
+              this.createParticle(
+                20 + i * spacing + (Math.random() - 0.5) * 2,
+                10 + j * spacing + (Math.random() - 0.5) * 2
+              )
+            )
             placed++
           }
         }
@@ -119,10 +121,12 @@ export class SPHEngine {
         for (let j = -radius; j < radius && placed < n; j += 6) {
           for (let i = -radius; i < radius && placed < n; i += 6) {
             if (i * i + j * j < radius * radius) {
-              this.particles.push(this.createParticle(
-                cx + i + (Math.random() - 0.5) * 2,
-                cy + j + (Math.random() - 0.5) * 2
-              ))
+              this.particles.push(
+                this.createParticle(
+                  cx + i + (Math.random() - 0.5) * 2,
+                  cy + j + (Math.random() - 0.5) * 2
+                )
+              )
               placed++
             }
           }
@@ -131,10 +135,9 @@ export class SPHEngine {
         while (this.particles.length < n) {
           const angle = Math.random() * 2 * PI
           const r = Math.sqrt(Math.random()) * radius
-          this.particles.push(this.createParticle(
-            cx + r * Math.cos(angle),
-            cy + r * Math.sin(angle)
-          ))
+          this.particles.push(
+            this.createParticle(cx + r * Math.cos(angle), cy + r * Math.sin(angle))
+          )
         }
         break
       }
@@ -156,7 +159,7 @@ export class SPHEngine {
       case 'wave': {
         // Sine wave pattern
         const spacing = 7
-        const cols = Math.floor(this.width * 0.8 / spacing)
+        const cols = Math.floor((this.width * 0.8) / spacing)
         const rows = Math.floor(n / cols)
         let placed = 0
         for (let i = 0; i < cols && placed < n; i++) {
@@ -171,10 +174,12 @@ export class SPHEngine {
           }
         }
         while (this.particles.length < n) {
-          this.particles.push(this.createParticle(
-            Math.random() * this.width * 0.8 + this.width * 0.1,
-            Math.random() * this.height * 0.4 + this.height * 0.3
-          ))
+          this.particles.push(
+            this.createParticle(
+              Math.random() * this.width * 0.8 + this.width * 0.1,
+              Math.random() * this.height * 0.4 + this.height * 0.3
+            )
+          )
         }
         break
       }
@@ -221,7 +226,16 @@ export class SPHEngine {
   }
 
   step() {
-    const { gravity, viscosity, restDensity, gasConstant, smoothingRadius, particleMass, dt, damping } = this.params
+    const {
+      gravity,
+      viscosity,
+      restDensity,
+      gasConstant,
+      smoothingRadius,
+      particleMass,
+      dt,
+      damping,
+    } = this.params
     const h = smoothingRadius
     const m = particleMass
     const n = this.particles.length
@@ -249,8 +263,10 @@ export class SPHEngine {
     // Step 4-5: Compute forces (pressure + viscosity)
     for (let i = 0; i < n; i++) {
       const pi = this.particles[i]
-      let fpx = 0, fpy = 0
-      let fvx = 0, fvy = 0
+      let fpx = 0,
+        fpy = 0
+      let fvx = 0,
+        fvy = 0
 
       const neighbors = this.getNeighbors(pi.x, pi.y)
       for (const j of neighbors) {
@@ -266,19 +282,20 @@ export class SPHEngine {
         const ny = dy / r
 
         // Pressure force (Spiky gradient)
-        const pressureForce = -m * (pi.pressure + pj.pressure) / (2 * pj.density) * spikyGrad(r, h)
+        const pressureForce =
+          ((-m * (pi.pressure + pj.pressure)) / (2 * pj.density)) * spikyGrad(r, h)
         fpx += pressureForce * nx
         fpy += pressureForce * ny
 
         // Viscosity force (Laplacian)
-        const viscForce = viscosity * m / pj.density * viscosityLaplacian(r, h)
+        const viscForce = ((viscosity * m) / pj.density) * viscosityLaplacian(r, h)
         fvx += viscForce * (pj.vx - pi.vx)
         fvy += viscForce * (pj.vy - pi.vy)
       }
 
       // Step 6: Sum forces + gravity
       pi.fx = fpx + fvx
-      pi.fy = fpy + fvy + pi.density * gravity * 10  // gravity scaled
+      pi.fy = fpy + fvy + pi.density * gravity * 10 // gravity scaled
     }
 
     // Step 7: Update velocity + position (Symplectic Euler)
@@ -324,5 +341,10 @@ export class SPHEngine {
         p.vy += (dy / dist) * factor
       }
     }
+  }
+
+  updateSmoothingRadius(value: number) {
+    this.params.smoothingRadius = value
+    this.cellSize = value
   }
 }

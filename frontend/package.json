@@ -2,22 +2,39 @@
   "name": "solo-6600028-sph-fluid",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --check \"src/**/*.{vue,js,ts,jsx,tsx,css,json,md}\"",
+    "format:fix": "prettier --write \"src/**/*.{vue,js,ts,jsx,tsx,css,json,md}\"",
+    "typecheck": "vue-tsc --noEmit",
+    "check": "npm run lint && npm run format && npm run typecheck",
+    "fix": "npm run lint:fix && npm run format:fix",
+    "ci": "npm run check && npm run build",
+    "deliver": "npm run ci"
   },
   "dependencies": {
-    "vue": "^3.4.0",
-    "pinia": "^2.1.0"
+    "pinia": "^2.1.0",
+    "vue": "^3.4.0"
   },
   "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.61.1",
+    "@typescript-eslint/parser": "^8.61.1",
     "@vitejs/plugin-vue": "^5.0.0",
+    "autoprefixer": "^10.4.0",
+    "eslint": "^10.5.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.6",
+    "eslint-plugin-vue": "^10.9.2",
+    "postcss": "^8.4.0",
+    "prettier": "^3.8.4",
+    "tailwindcss": "^3.4.0",
     "typescript": "^5.3.0",
     "vite": "^5.0.0",
-    "vue-tsc": "^1.8.0",
-    "tailwindcss": "^3.4.0",
-    "postcss": "^8.4.0",
-    "autoprefixer": "^10.4.0"
+    "vue-tsc": "^3.3.5"
   }
 }
